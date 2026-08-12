@@ -1,0 +1,25 @@
+name: Soumission au Correcteur
+on:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Appel de l'API Backend
+        # Nécessite que l'étudiant ajoute GRADING_PAT dans les secrets de son fork
+        run: |
+          curl -L -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${{ secrets.GRADING_PAT }}" \
+            https://api.github.com/repos/<VOTRE_USERNAME_GITHUB>/inf2-tp1-backend/dispatches \
+            -d '{
+                  "event_type": "grade_submission",
+                  "client_payload": {
+                    "student_repo": "https://github.com/${{ github.repository }}.git",
+                    "student_owner": "${{ github.repository_owner }}",
+                    "student_repo_name": "${{ github.event.repository.name }}",
+                    "student_sha": "${{ github.sha }}"
+                  }
+                }'
